@@ -80,7 +80,7 @@
   <header>
     <div class="eyebrow">AI-RAN coordination · algorithm walkthrough</div>
     <h1>How AI-RAN Aligns a Robot Fleet</h1>
-    <p class="lede">Robots upload compact scan descriptors; the AI-RAN edge predicts which robot pairs overlap, asks for detailed point clouds only for pairs that would join separate groups, verifies them, and updates the spatial alignment graph. The video walks through the six steps, then runs them on a robot fleet.</p>
+    <p class="lede">Robots continuously upload compact global descriptors (GDs). The AI-RAN edge predicts which robot pairs overlap, requests feature point clouds (FPCs) only for likely pairs that are not yet connected, estimates their relative pose, and updates the spatial alignment (SA) graph. The video walks through the six steps, then shows the whole loop in a multi-robot demonstration.</p>
     <ul class="facts" aria-label="Key facts"><li>6 steps</li><li>Multi-robot demonstration</li><li>Transformer-based alignment likelihood</li><li>2 min 26 s</li></ul>
   </header>
 
@@ -95,14 +95,14 @@
   <section aria-labelledby="h-g">
     <h2 id="h-g">Steps</h2>
     <ol class="chapters">
-      <li><button type="button" data-t="5.5"><span class="no" aria-hidden="true">1</span><span class="t">Scan Context<time>0:05</time></span><span class="d">Each LiDAR scan becomes a compact global descriptor of 20 rings × 60 sectors.</span></button></li>
-      <li><button type="button" data-t="15.75"><span class="no" aria-hidden="true">2</span><span class="t">Similarity matrix<time>0:15</time></span><span class="d">Eight recent scans of one robot are compared with sixteen of another: descriptor distance plus the cosine and sine of the relative yaw (8 × 16 × 3).</span></button></li>
-      <li><button type="button" data-t="31.0"><span class="no" aria-hidden="true">2</span><span class="t">Alignment likelihood<time>0:31</time></span><span class="d">A Transformer reads the matrix and estimates how likely the two robots observed the same place.</span></button></li>
-      <li><button type="button" data-t="44.0"><span class="no" aria-hidden="true">3</span><span class="t">Alignment scheduler<time>0:44</time></span><span class="d">Likely pairs are checked against the current alignment graph; pairs that are already connected are skipped.</span></button></li>
-      <li><button type="button" data-t="57.0"><span class="no" aria-hidden="true">4</span><span class="t">Feature point clouds<time>0:57</time></span><span class="d">Detailed point clouds, about 114 KB per scan, are uploaded only on request.</span></button></li>
-      <li><button type="button" data-t="66.25"><span class="no" aria-hidden="true">5</span><span class="t">Spatial alignment<time>1:06</time></span><span class="d">Registering the two point clouds verifies the overlap and gives the relative pose.</span></button></li>
-      <li><button type="button" data-t="74.5"><span class="no" aria-hidden="true">6</span><span class="t">Graph optimization<time>1:14</time></span><span class="d">The new edge updates the alignment graph, which the scheduler reuses so connected pairs never resend point clouds.</span></button></li>
-      <li><button type="button" data-t="81.75"><span class="no" aria-hidden="true">▶</span><span class="t">Multi-robot demonstration<time>1:21</time></span><span class="d">The whole loop across a robot fleet: descriptors always on, point clouds only for selected pairs.</span></button></li>
+      <li><button type="button" data-t="5.5"><span class="no" aria-hidden="true">1</span><span class="t">Scan Context (GD)<time>0:05</time></span><span class="d">Each LiDAR scan is encoded into a Scan Context of 20 rings × 60 sectors, the global descriptor (GD) that every robot uploads continuously, about 4.8 KB per scan.</span></button></li>
+      <li><button type="button" data-t="15.75"><span class="no" aria-hidden="true">2</span><span class="t">Similarity matrix: 8 × 16 × 3<time>0:15</time></span><span class="d">For 8 scans of Robot 1 and 16 scans of Robot 2, the similarity S, cos(yaw), and sin(yaw) are computed for all 8 × 16 scan pairs, covering 18 candidate alignments in the same and opposite directions.</span></button></li>
+      <li><button type="button" data-t="31.0"><span class="no" aria-hidden="true">2</span><span class="t">Transformer-based alignment likelihood<time>0:31</time></span><span class="d">A Transformer scores the candidates; the calibrated best score is the alignment likelihood p_e of Robots 1 and 2.</span></button></li>
+      <li><button type="button" data-t="44.0"><span class="no" aria-hidden="true">3</span><span class="t">Alignment scheduler<time>0:44</time></span><span class="d">Pairs with a high p_e are checked against the SA status graph: Robots 1 and 3, already connected via Robot 2, need no FPC.</span></button></li>
+      <li><button type="button" data-t="57.0"><span class="no" aria-hidden="true">4</span><span class="t">Feature point cloud (FPC)<time>0:57</time></span><span class="d">Corner and surface points selected by curvature form the FPC, uploaded only on request, about 114 KB per scan.</span></button></li>
+      <li><button type="button" data-t="66.25"><span class="no" aria-hidden="true">5</span><span class="t">Spatial alignment<time>1:06</time></span><span class="d">The selected pair&#x27;s FPCs give their relative pose, and the two local maps merge into one map.</span></button></li>
+      <li><button type="button" data-t="74.5"><span class="no" aria-hidden="true">6</span><span class="t">Graph optimization<time>1:14</time></span><span class="d">The scheduler reuses the updated SA status graph in the next time step, so connected pairs never upload FPCs again.</span></button></li>
+      <li><button type="button" data-t="81.75"><span class="no" aria-hidden="true">▶</span><span class="t">Multi-robot demonstration<time>1:21</time></span><span class="d">The whole loop with multiple robots: GDs always on, FPCs for selected pairs only, and pairs that are already connected skipped.</span></button></li>
     </ol>
   </section>
 
