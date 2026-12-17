@@ -1,4 +1,4 @@
-# How AI-RAN Aligns a Robot Fleet
+# Spatial Alignment Framework
 
 A six-step walkthrough of AI-RAN coordination for multi-robot spatial alignment, followed by a multi-robot demonstration.
 
